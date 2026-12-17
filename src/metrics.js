@@ -1,5 +1,7 @@
 "use strict";
 
+const { parseTimestamp } = require("./csv");
+
 const PROFILES = {
   standard: { tpWeight: 1, fpWeight: 0.11, fnWeight: 1 },
   reward_low_FP_rate: { tpWeight: 1, fpWeight: 0.22, fnWeight: 1 },
@@ -43,7 +45,7 @@ function locateWindows(records, rawWindows) {
   for (const pair of rawWindows || []) {
     if (!Array.isArray(pair) || pair.length !== 2) continue;
     const [rawStart, rawEnd] = pair;
-    const startTime = Date.parse(rawStart), endTime = Date.parse(rawEnd);
+    const startTime = parseTimestamp(rawStart), endTime = parseTimestamp(rawEnd);
     if (!Number.isFinite(startTime) || !Number.isFinite(endTime) || endTime < startTime) continue;
 
     const indices = [];

@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 let report = null;
 let currentSeries = null;
+let seriesRequest = null;
 const pagesData = location.hostname.endsWith("github.io") ? "./data" : null;
 
 function escapeHtml(value) {
@@ -54,15 +55,25 @@ function renderCategories() {
 }
 
 async function loadSeries(file) {
+  seriesRequest?.abort();
+  const controller = new AbortController();
+  seriesRequest = controller;
+  currentSeries = null;
+  $("seriesMetrics").replaceChildren();
   $("chart").innerHTML='<div class="loading">Loading source series…</div>';
   try {
     const seriesUrl=pagesData
       ? `${pagesData}/series/${file.split("/").map(encodeURIComponent).join("/")}.json`
       : `/api/series?file=${encodeURIComponent(file)}`;
-    const response=await fetch(seriesUrl),data=await response.json();
+    const response=await fetch(seriesUrl, {signal: controller.signal}),data=await response.json();
+    if (controller.signal.aborted) return;
     if(!response.ok)throw new Error(data.error||"Could not load this series.");
     currentSeries=data; renderSeries();
-  } catch(error) { $("chart").innerHTML=`<div class="error-card">${escapeHtml(error.message)}</div>`; }
+  } catch(error) {
+    if (!controller.signal.aborted) $("chart").innerHTML=`<div class="error-card">${escapeHtml(error.message)}</div>`;
+  } finally {
+    if (seriesRequest === controller) seriesRequest = null;
+  }
 }
 
 function renderSeries() {
@@ -82,12 +93,14 @@ function drawSignal(data,model) {
   const box=$("chart"),width=Math.max(box.clientWidth,360),height=310,pad={left:12,right:12,top:16,bottom:18};
   const rows=data.records,n=rows.length,step=Math.max(1,Math.ceil(n/1500));
   const indices=[]; for(let i=0;i<n;i+=step)indices.push(i); if(indices[indices.length-1]!==n-1)indices.push(n-1);
-  const vals=rows.map(r=>r.value),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1;
+  const vals=rows.map(r=>r.value);
+  const min=vals.reduce((a,b)=>Math.min(a,b),Infinity),max=vals.reduce((a,b)=>Math.max(a,b),-Infinity),span=max-min||1;
   const x=i=>pad.left+(i/(Math.max(n-1,1)))*(width-pad.left-pad.right);
   const y=v=>height-pad.bottom-((v-min)/span)*(height-pad.top-pad.bottom);
   const line=indices.map((i,j)=>`${j?"L":"M"}${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`).join(" ");
   const bands=data.windows.map(([a,b])=>`<rect x="${x(a)}" y="${pad.top}" width="${Math.max(1,x(b)-x(a))}" height="${height-pad.top-pad.bottom}" fill="#e77d57" opacity=".14"/>`).join("");
-  const dots=indices.filter(i=>model.predictions[i]).map(i=>`<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3" fill="#668747" stroke="#fbfcfa" stroke-width="1.2"/>`).join("");
+  const alertIndices=model.predictions.flatMap((value,i)=>value?[i]:[]);
+  const dots=alertIndices.map(i=>`<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3" fill="#668747" stroke="#fbfcfa" stroke-width="1.2"/>`).join("");
   box.innerHTML=`<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Time series with labeled anomaly windows and detector alerts"><line x1="0" y1="${height*.25}" x2="${width}" y2="${height*.25}" stroke="#edf0eb"/><line x1="0" y1="${height*.5}" x2="${width}" y2="${height*.5}" stroke="#edf0eb"/><line x1="0" y1="${height*.75}" x2="${width}" y2="${height*.75}" stroke="#edf0eb"/>${bands}<path d="${line}" fill="none" stroke="#30473a" stroke-width="1.5" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
 }
 

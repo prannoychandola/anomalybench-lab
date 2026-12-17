@@ -156,4 +156,4 @@ These are simple statistical baselines, not deep-learning models. The held-out e
 
 See [CITATION.md](CITATION.md) and [data/nab/SOURCE.txt](data/nab/SOURCE.txt) for the upstream revision, attribution, and paper citation. The upstream NAB license is preserved in [data/nab/LICENSE.txt](data/nab/LICENSE.txt). Project code is MIT licensed; see [LICENSE](LICENSE).
 
-
+**Reproducibility and UI:** Offset-free NAB timestamps are parsed as UTC for observations and label windows on every host. Malformed row widths and duplicate CSV headers are rejected. Rapid series changes cancel stale requests; chart downsampling retains detector alert markers. No benchmark methodology or thresholds are changed.

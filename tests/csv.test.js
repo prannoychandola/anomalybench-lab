@@ -30,3 +30,13 @@ test("missing timestamps are retained but cannot be used for label alignment",()
 test("CSV parser rejects unterminated quotes",()=>{
   assert.throws(()=>parseSeriesCsv('timestamp,value\n"2024-01-01 00:00:00,1\n'),/unterminated quoted field/);
 });
+
+test("timestamps without offsets are unambiguously UTC",()=>{
+  const {parseTimestamp}=require("../src/csv");
+  assert.equal(parseTimestamp("2024-03-10 02:30:00"),Date.UTC(2024,2,10,2,30));
+  assert.equal(parseTimestamp("2024-03-10T03:30:00+01:00"),Date.UTC(2024,2,10,2,30));
+});
+test("CSV rejects duplicate columns and inconsistent row widths",()=>{
+  assert.throws(()=>parseSeriesCsv("timestamp,value,value\n2024-01-01 00:00:00,1,2\n"),/unique/);
+  assert.throws(()=>parseSeriesCsv("timestamp,value\n2024-01-01 00:00:00,1,2\n"),/column count/);
+});
