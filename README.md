@@ -2,9 +2,9 @@
 
 ### A reproducible benchmark for streaming anomaly detection
 
-![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/Dependencies-None-2E7D32)
-![Tests](https://img.shields.io/badge/Tests-Node%20Test%20Runner-4B8BBE)
+![Tests](https://img.shields.io/badge/Tests-Python%20unittest-4B8BBE)
 ![CI](https://github.com/prannoychandola/anomalybench-lab/actions/workflows/tests.yml/badge.svg)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -30,19 +30,19 @@ Thresholds are selected using development series, then frozen before evaluation 
 - 🎚️ Selects one threshold per detector on development data and applies it unchanged to test data.
 - 📊 Reports NAB-style scores, event recall, alert precision, detection delay, point-level precision/recall/F1, and false-alert frequency.
 - 🖥️ Provides a local dashboard with benchmark summaries, category comparisons, and series-level signal and alert views.
-- 🧪 Includes automated checks using Node.js's built-in test runner.
+- 🧪 Includes Python unittest checks and complete numerical parity against the original benchmark.
 - 🔒 Runs locally without API keys, external services, or third-party packages.
 
 ## 🛠️ Technology Stack
 
 | Area | Technology |
 | --- | --- |
-| Runtime | Node.js 18+ |
-| Language | JavaScript |
-| Server | Node.js built-in HTTP module |
+| Runtime | Python 3.10+ |
+| Language | Python (core); JavaScript (browser UI) |
+| Server | Python standard-library HTTP server |
 | Dashboard | HTML, CSS, and vanilla JavaScript |
 | Data | NAB v1.1 time-series CSV files and JSON labels |
-| Testing | Node.js built-in test runner |
+| Testing | Python unittest |
 
 ## 🧭 Benchmark Workflow
 
@@ -69,50 +69,38 @@ The detectors use only current and past observations when generating online pred
 ## 📂 Project Structure
 
 ```text
-AnomalyBench-Lab/
-├── data/
-│   ├── demo.csv
-│   └── nab/                  # NAB series, labels, profiles, license, provenance
-├── results/
-│   └── nab-v1.1-report.json  # Held-out metrics and bootstrap intervals
-├── scripts/
-│   └── run_benchmark.js      # Reproduce the evaluation report
-├── src/                      # CSV parsing, detectors, split, metrics
-├── tests/                    # Automated checks
-├── .github/workflows/tests.yml # Node 18/20/22 tests and full report validation
-├── web/                      # Interactive dashboard
-├── server.js
-├── start.bat
-├── Synthetic-Demo.html       # Standalone synthetic illustration
-└── README.md
+anomalybench/               Python core, full benchmark and dashboard/API/Pages export
+  core.py                  Causal detectors, CSV, NAB scoring, split
+  benchmark.py             Threshold selection and series bootstrap
+  dashboard.py             Local HTTP server and static site export
+data/nab/                  Pinned NAB source
+results/                   Original reproducibility reference; generated Python report
+web/                       HTML/CSS/JavaScript display layer
+tests/test_python_port.py  Python tests, API/site integration and parity
+Synthetic-Demo.html        Standalone historical browser-only illustration
 ```
 
 ## 🚀 Run Locally
 
-Install Node.js 18 or newer. The project has no npm dependencies.
-
-**Windows:** double-click `start.bat`. It starts the local server and opens the dashboard at [http://127.0.0.1:8000](http://127.0.0.1:8000). Keep the terminal window open while using the dashboard.
-
-**Any platform:** from the project folder, run:
+Python 3.10+ is the primary runtime; no third-party Python dependencies are required.
 
 ```bash
-node server.js
+python -m anomalybench.dashboard
 ```
 
-Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). Stop the server with `Ctrl+C`.
+Open http://127.0.0.1:8000. On Windows, `start.bat` also launches the Python server.
 
 ## 🧪 Reproduce and Test
 
-Run the automated checks and regenerate the held-out report:
-
 ```bash
-npm test
-npm run benchmark
+python -m unittest discover -s tests -p "test_python*.py" -v
+python -m anomalybench.benchmark --verify results/nab-v1.1-report.json
+python -m anomalybench.dashboard --build-pages _site
 ```
 
-GitHub Actions runs the test suite on Node.js 18, 20, and 22, regenerates the report, and validates its schema, counts, and confidence intervals.
+The benchmark writes `results/nab-python-report.json` by default. The Python port was measured on all 58 NAB series and verified against the committed original report for numerical and structural parity, including bootstrap intervals, all profiles and every series. Only generation timestamps and elapsed-time measurements are excluded; floating-point tolerance is 1e-9. The original report remains a fixed regression reference. See [measured Python parity summary](results/python-parity-summary.json) for the verified results and original report fingerprint. The Python dashboard prefers the generated Python report when available and otherwise displays the original reference; fallback runtimes are from the historic Node run. The dashboard computes series predictions in Python in either case.
 
-The benchmark processes the bundled NAB data locally and writes `results/nab-v1.1-report.json`.
+GitHub Actions executes Python unit tests, reproduces and verifies the full benchmark, and publishes a Python-computed static GitHub Pages dashboard. The superseded Node runtime and scripts are retained in Git history at commit 457dbda828635df9c66e3cbe91e11c4d9a6336c6, not in the active Python application. Node is not required. Browser JavaScript renders charts and handles interactions, not anomaly scoring.
 
 ## 📊 Held-Out Results
 

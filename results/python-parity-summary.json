@@ -1,0 +1,104 @@
+{
+  "python_version": "3.12.16",
+  "reference_sha256": "d610f17b194009f318bad726b96dffc58d0a96bcf7dcb1025a284b56fe37d4b7",
+  "comparison": "Full structural and numerical parity, excluding generation time and elapsed-time measurements; tolerance 1e-9.",
+  "dataset": {
+    "name": "Numenta Anomaly Benchmark",
+    "version": "v1.1",
+    "revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+    "seriesCount": 58,
+    "observations": 365558,
+    "labeledWindows": 116,
+    "scorableWindows": 116,
+    "source": "https://github.com/numenta/NAB",
+    "license": "MIT; see data/nab/LICENSE.txt"
+  },
+  "development_files": 15,
+  "heldout_files": 43,
+  "heldout": {
+    "Rolling robust z-score": {
+      "threshold": 0.995,
+      "nab_standard": -195.10784232249136,
+      "event_recall": 0.5625,
+      "point_f1": 0.04496825563857028,
+      "confidence_intervals": {
+        "method": "series-level percentile bootstrap",
+        "replicates": 1000,
+        "intervals": {
+          "nabStandard": {
+            "lower95": -365.6077446750626,
+            "upper95": -76.81208981804747
+          },
+          "eventRecall": {
+            "lower95": 0.43209876543209874,
+            "upper95": 0.6956521739130435
+          },
+          "pointF1": {
+            "lower95": 0.026035716433166975,
+            "upper95": 0.06845140032948929
+          },
+          "falseAlertsPer1000CleanPoints": {
+            "lower95": 3.8692584689809557,
+            "upper95": 16.60445359763161
+          }
+        }
+      }
+    },
+    "Adaptive EWMA residual": {
+      "threshold": 0.95,
+      "nab_standard": 23.50879199290292,
+      "event_recall": 0.5125,
+      "point_f1": 0.0045561793182003095,
+      "confidence_intervals": {
+        "method": "series-level percentile bootstrap",
+        "replicates": 1000,
+        "intervals": {
+          "nabStandard": {
+            "lower95": 10.138910577110938,
+            "upper95": 36.09940871740021
+          },
+          "eventRecall": {
+            "lower95": 0.36,
+            "upper95": 0.6705882352941176
+          },
+          "pointF1": {
+            "lower95": 0.0030535283520107485,
+            "upper95": 0.006313744536182613
+          },
+          "falseAlertsPer1000CleanPoints": {
+            "lower95": 0.9793528194255138,
+            "upper95": 2.3609266637155084
+          }
+        }
+      }
+    },
+    "Seasonal residual (lag 48)": {
+      "threshold": 0.995,
+      "nab_standard": -206.80963900483874,
+      "event_recall": 0.5125,
+      "point_f1": 0.04446775039328789,
+      "confidence_intervals": {
+        "method": "series-level percentile bootstrap",
+        "replicates": 1000,
+        "intervals": {
+          "nabStandard": {
+            "lower95": -390.0703910487727,
+            "upper95": -67.79876436656448
+          },
+          "eventRecall": {
+            "lower95": 0.3717948717948718,
+            "upper95": 0.65
+          },
+          "pointF1": {
+            "lower95": 0.024050208403200306,
+            "upper95": 0.06652085375971038
+          },
+          "falseAlertsPer1000CleanPoints": {
+            "lower95": 3.1180366427333497,
+            "upper95": 10.787799033664612
+          }
+        }
+      }
+    }
+  }
+}
