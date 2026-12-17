@@ -1,4 +1,4 @@
-# 📈 AnomalyBench Lab
+# AnomalyBench Lab — Streaming Anomaly Benchmark
 
 ### A reproducible benchmark for streaming anomaly detection
 
@@ -15,6 +15,19 @@
 > **Research note:** This project is a transparent baseline study, not a state-of-the-art claim or a production alerting system. The checked-in scores are specific to the documented split and scoring setup.
 
 ---
+
+## Project at a glance
+
+| Dimension | Implementation |
+| --- | --- |
+| Core | Standard-library Python; causal streaming statistical detectors |
+| Dataset | Pinned NAB v1.1: 58 series, 365,558 observations, 116 labeled windows (whole corpus) |
+| Evaluation | 15 development series; thresholds frozen before evaluating 43 held-out series |
+| Reproducibility | Python benchmark matches the committed reference to tolerance 1e-9 (excluding timestamps and runtime) |
+| Interfaces | Local Python HTTP API and Python-computed static Pages dashboard |
+| Result | Adaptive EWMA: NAB standard 23.51, event recall 51.2%, point F1 0.0046 |
+
+[Python parity summary](results/python-parity-summary.json) · [Full held-out report](results/nab-v1.1-report.json) · [CI](https://github.com/prannoychandola/anomalybench-lab/actions)
 
 ## 📖 Overview
 
@@ -90,6 +103,8 @@ python -m anomalybench.dashboard
 
 Open http://127.0.0.1:8000. On Windows, `start.bat` also launches the Python server.
 
+The local interface exposes `GET /api/health` for readiness, `GET /api/report` for aggregate benchmark results, and `GET /api/series` for series-level data and predictions. The static GitHub Pages dashboard uses precomputed Python output; it does not run a live Python server.
+
 ## 🧪 Reproduce and Test
 
 ```bash
@@ -104,7 +119,7 @@ GitHub Actions executes Python unit tests, reproduces and verifies the full benc
 
 ## 📊 Held-Out Results
 
-This pinned NAB v1.1 run selects thresholds using 15 development series and evaluates 43 held-out series. It covers 365,558 observations and 116 labeled/scorable windows: 36 development and 80 test windows. Test data is used only for evaluation.
+The pinned NAB v1.1 corpus contains 365,558 total observations and 116 labeled/scorable windows across 58 series. The run selects thresholds using 15 development series (36 windows) and evaluates 43 held-out series (80 windows). Test data is used only for evaluation.
 
 | Detector | Threshold | NAB standard (95% CI) | Event recall (95% CI) | Point F1 (95% CI) | False alert episodes / 1k clean points |
 | --- | ---: | ---: | ---: | ---: | ---: |
