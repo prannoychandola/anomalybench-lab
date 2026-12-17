@@ -5,6 +5,8 @@ on:
     branches: [main, "codex/**"]
     paths:
       - "src/**"
+      - "server.js"
+      - "web/**"
       - "scripts/**"
       - "tests/**"
       - "package.json"
@@ -14,6 +16,8 @@ on:
   pull_request:
     paths:
       - "src/**"
+      - "server.js"
+      - "web/**"
       - "scripts/**"
       - "tests/**"
       - "package.json"
@@ -46,8 +50,12 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - name: Preserve committed benchmark report for regression comparison
+        run: cp results/nab-v1.1-report.json "$RUNNER_TEMP/expected-nab.json"
       - name: Regenerate the held-out NAB report
         run: npm run benchmark
+      - name: Compare regenerated metrics against committed results
+        run: node scripts/verify_report.js "$RUNNER_TEMP/expected-nab.json" results/nab-v1.1-report.json
       - name: Print machine-readable report for audit
         run: cat results/nab-v1.1-report.json
       - name: Validate report fields and confidence intervals

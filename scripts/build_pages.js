@@ -2,8 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { parseSeriesCsv } = require("../src/csv");
-const { DETECTORS } = require("../src/detectors");
-const { evaluateSeries, locateWindows } = require("../src/metrics");
+const { buildSeries } = require("../src/series");
 
 const ROOT = path.resolve(__dirname, "..");
 const DATA = path.join(ROOT, "data", "nab");
@@ -16,46 +15,9 @@ function writeJson(file, value) {
   fs.writeFileSync(file, JSON.stringify(value));
 }
 
-function buildSeries(entry) {
-  let records;
-  try {
-    records = parseSeriesCsv(fs.readFileSync(path.join(DATA, entry.file), "utf8"));
-  } catch (error) {
-    throw new Error(`${entry.file}: ${error.message}`);
-  }
-  const rawWindows = LABELS[entry.file] || [];
-  const models = {};
-  for (const [name, detect] of Object.entries(DETECTORS)) {
-    const scores = detect(records.map(row => row.value));
-    const threshold = REPORT.detectors[name].threshold;
-    const metrics = evaluateSeries(records, scores, rawWindows, threshold);
-    models[name] = {
-      threshold,
-      scores,
-      predictions: metrics.prediction,
-      metrics: {
-        nab: metrics.rawNabScores.standard,
-        precision: metrics.precision,
-        recall: metrics.recall,
-        f1: metrics.f1,
-        eventRecall: metrics.eventRecall,
-        detectedEvents: metrics.detectedEvents,
-        windowCount: metrics.windowCount,
-        meanDetectionDelayPoints: metrics.meanDetectionDelayPoints,
-        falseAlertEpisodes: metrics.falseAlertEpisodes,
-        alertEpisodes: metrics.alertEpisodes,
-        alertPrecision: metrics.alertPrecision,
-      },
-    };
-  }
-  return {
-    file: entry.file,
-    category: entry.category,
-    split: entry.split,
-    records: records.map(row => ({ timestamp: row.timestamp, time: row.time, value: row.value })),
-    windows: locateWindows(records, rawWindows).map(({ start, end }) => [start, end]),
-    models,
-  };
+function loadSeries(entry) {
+  const records = parseSeriesCsv(fs.readFileSync(path.join(DATA, entry.file), "utf8"));
+  return buildSeries(entry, records, LABELS[entry.file] || [], REPORT);
 }
 
 function run() {
@@ -80,7 +42,7 @@ function run() {
   writeJson(path.join(dataDir, "report.json"), publicReport);
   const testSeries = REPORT.series.filter(item => item.split === "test");
   for (const entry of testSeries) {
-    writeJson(path.join(dataDir, "series", `${entry.file}.json`), buildSeries(entry));
+    writeJson(path.join(dataDir, "series", `${entry.file}.json`), loadSeries(entry));
   }
   console.log(`Built ${path.relative(ROOT, OUTPUT)} with the dashboard, report, and ${testSeries.length} held-out series.`);
 }

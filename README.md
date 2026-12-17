@@ -157,3 +157,7 @@ These are simple statistical baselines, not deep-learning models. The held-out e
 See [CITATION.md](CITATION.md) and [data/nab/SOURCE.txt](data/nab/SOURCE.txt) for the upstream revision, attribution, and paper citation. The upstream NAB license is preserved in [data/nab/LICENSE.txt](data/nab/LICENSE.txt). Project code is MIT licensed; see [LICENSE](LICENSE).
 
 **Reproducibility and UI:** Offset-free NAB timestamps are parsed as UTC for observations and label windows on every host. Malformed row widths and duplicate CSV headers are rejected. Rapid series changes cancel stale requests; chart downsampling retains detector alert markers. No benchmark methodology or thresholds are changed.
+
+**Dashboard serving and parity:** `GET /api/health` reports benchmark readiness. Both the static Pages build and local HTTP API use the same series-payload builder, preserving scoring and label alignment. The server caches at most four serialized series responses, invalidating them when the report, series CSV or label file changes. HTTP integration tests exercise actual routes, static parity, cache invalidation, method rejection and missing reports. First-time computation still runs synchronously; the local demo is not a high-throughput public service.
+
+CI additionally compares regenerated benchmark metrics and per-series results to the committed report, ignoring only elapsed-time measurements and generation timestamp (with a small floating-point tolerance). Intentional metric changes require explicit review and an updated report.
