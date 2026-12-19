@@ -10,7 +10,7 @@
 
 **Compare online anomaly detectors on the [Numenta Anomaly Benchmark (NAB) v1.1](https://github.com/numenta/NAB), inspect held-out results, and explore individual time series in a local dashboard.**
 
-🌐 **[Instant static dashboard](https://prannoychandola.github.io/anomalybench-lab/)** · **[View the source repository](https://github.com/prannoychandola/anomalybench-lab)**
+🌐 **[Live Python dashboard](https://anomalybench-live.onrender.com/)** · **[Instant static dashboard](https://prannoychandola.github.io/anomalybench-lab/)** · **[View the source repository](https://github.com/prannoychandola/anomalybench-lab)**
 
 > **Research note:** This project is a transparent baseline study, not a state-of-the-art claim or a production alerting system. The checked-in scores are specific to the documented split and scoring setup.
 
@@ -167,4 +167,6 @@ CI additionally compares regenerated benchmark metrics and per-series results to
 
 ## Hosted demo
 
-The Docker image verifies the full benchmark at build time and serves the same dashboard through a read-only Gunicorn API with one worker and two threads. It computes selected series in Python, caches up to four results, and exposes `/api/health`, `/api/report`, and `/api/series`. Deploy the Docker image using the included free Render service configuration. The static Pages dashboard is the instant fallback: it renders precomputed results even when the free host is asleep.
+The Docker image verifies the full benchmark at build time and serves the same dashboard through a read-only Gunicorn API with one worker and two threads. It computes selected series in Python, caches up to four results, and exposes `/api/health`, `/api/report`, and `/api/series`. The Docker image is deployed at [anomalybench-live.onrender.com](https://anomalybench-live.onrender.com/) on a free Render instance. The static Pages dashboard is the instant fallback: it renders precomputed results even when the free host is asleep.
+
+**Verified 19 December 2026 (IST):** Render built and verified the benchmark, the public health endpoint reported 58 series, and live series and detector selection worked. All nine local Python tests and [GitHub Actions project checks](https://github.com/prannoychandola/anomalybench-lab/actions/runs/50494802350) passed. The [static Pages build](https://github.com/prannoychandola/anomalybench-lab/actions/runs/50494802326) also succeeded. The free host may sleep or exhaust shared quotas; use the static dashboard for immediate access.
