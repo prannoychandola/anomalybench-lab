@@ -10,7 +10,7 @@
 
 **Compare online anomaly detectors on the [Numenta Anomaly Benchmark (NAB) v1.1](https://github.com/numenta/NAB), inspect held-out results, and explore individual time series in a local dashboard.**
 
-🌐 **[Open the live dashboard](https://prannoychandola.github.io/anomalybench-lab/)** · **[View the source repository](https://github.com/prannoychandola/anomalybench-lab)**
+🌐 **[Instant static dashboard](https://prannoychandola.github.io/anomalybench-lab/)** · **[View the source repository](https://github.com/prannoychandola/anomalybench-lab)**
 
 > **Research note:** This project is a transparent baseline study, not a state-of-the-art claim or a production alerting system. The checked-in scores are specific to the documented split and scoring setup.
 
@@ -24,7 +24,7 @@
 | Dataset | Pinned NAB v1.1: 58 series, 365,558 observations, 116 labeled windows (whole corpus) |
 | Evaluation | 15 development series; thresholds frozen before evaluating 43 held-out series |
 | Reproducibility | Python benchmark matches the committed reference to tolerance 1e-9 (excluding timestamps and runtime) |
-| Interfaces | Local Python HTTP API and Python-computed static Pages dashboard |
+| Interfaces | Local Python HTTP API, hosted WSGI API, and Python-computed static Pages dashboard |
 | Result | Adaptive EWMA: NAB standard 23.51, event recall 51.2%, point F1 0.0046 |
 
 [Python parity summary](results/python-parity-summary.json) · [Full held-out report](results/nab-v1.1-report.json) · [CI](https://github.com/prannoychandola/anomalybench-lab/actions)
@@ -164,3 +164,7 @@ See [CITATION.md](CITATION.md) and [data/nab/SOURCE.txt](data/nab/SOURCE.txt) fo
 **Dashboard serving and parity:** `GET /api/health` reports benchmark readiness. Both the static Pages build and local HTTP API use the same series-payload builder, preserving scoring and label alignment. The server caches at most four serialized series responses, invalidating them when the report, series CSV or label file changes. HTTP integration tests exercise actual routes, static parity, cache invalidation, method rejection and missing reports. First-time computation still runs synchronously; the local demo is not a high-throughput public service.
 
 CI additionally compares regenerated benchmark metrics and per-series results to the committed report, ignoring only elapsed-time measurements and generation timestamp (with a small floating-point tolerance). Intentional metric changes require explicit review and an updated report.
+
+## Hosted demo
+
+The Docker image verifies the full benchmark at build time and serves the same dashboard through a read-only Gunicorn API with one worker and two threads. It computes selected series in Python, caches up to four results, and exposes `/api/health`, `/api/report`, and `/api/series`. Deploy the Docker image using the included free Render service configuration. The static Pages dashboard is the instant fallback: it renders precomputed results even when the free host is asleep.

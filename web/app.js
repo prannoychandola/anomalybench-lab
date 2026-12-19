@@ -5,6 +5,9 @@ let currentSeries = null;
 let seriesRequest = null;
 const pagesData = location.hostname.endsWith("github.io") ? "./data" : null;
 
+$("modeLabel").textContent = pagesData ? "STATIC" : "LIVE PYTHON";
+$("modeDetail").textContent = pagesData ? "Precomputed Python results" : "Python scores each selected series";
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
